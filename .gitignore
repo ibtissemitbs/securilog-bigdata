@@ -220,3 +220,7 @@ __marimo__/
 .streamlit/secrets.toml
 /webapp/*.bak
 /data/simulated/
+
+/data/windows-real/
+/.gitignore.avant-windows-live-*.bak
+/scripts/*.bak

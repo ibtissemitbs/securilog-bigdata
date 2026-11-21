@@ -1,0 +1,14 @@
+{
+  "services": {
+    "logstash": {
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./data/windows-real",
+          "target": "/windows-live",
+          "read_only": true
+        }
+      ]
+    }
+  }
+}
