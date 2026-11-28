@@ -9,4 +9,10 @@ COPY app.py openapi.json .
 
 EXPOSE 8000
 
+
+# securilog-ml-historique-asset-v1
+COPY ml_historique.json ./ml_historique.json
+
+# securilog-ml-periode-assets-v1
+COPY securilog_ml_periode.py ml_reference.json ml_modele.joblib ./
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "app:app"]

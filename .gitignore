@@ -224,3 +224,13 @@ __marimo__/
 /data/windows-real/
 /.gitignore.avant-windows-live-*.bak
 /scripts/*.bak
+/docs/*.bak
+/data/ml/
+/.venv-securilog-ml/
+/webapp/ml_historique.json
+/webapp/ml_reference.json
+/webapp/ml_modele.joblib
+/kafka/**/*.bak
+/logstash/kafka/**/*.bak
+
+/.gitignore.avant-*.bak
