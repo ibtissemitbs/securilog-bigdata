@@ -234,3 +234,13 @@ __marimo__/
 /logstash/kafka/**/*.bak
 
 /.gitignore.avant-*.bak
+/webapp/ml_comparaison.html
+
+# Expériences HDFS locales
+/.venv-securilog-hdfs/
+
+.env
+.env.*
+*.bak
+/data/ml/
+/data/windows-real/
