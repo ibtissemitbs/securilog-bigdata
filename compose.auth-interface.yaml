@@ -1,0 +1,4 @@
+services:
+  webapp:
+    volumes:
+      - ./data/ml/securilog_auth_sessions/interface_v1:/opt/auth-etat:ro

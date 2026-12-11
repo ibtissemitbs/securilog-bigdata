@@ -1,0 +1,626 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Learning | SecuriLog</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #172c3a; background: #f5f7f9; font: 1rem system-ui, sans-serif; }
+header { background: white; border-bottom: 1px solid #dbe1e7; }
+header > div, main { max-width: 80rem; margin: auto; padding: 1.25rem; }
+header > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.marque { font-size: 1.35rem; font-weight: 750; letter-spacing: -.03em; color: #17466d; }
+nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+a { color: #1659a0; text-underline-offset: .25rem; }
+nav a[aria-current] { color: #172c3a; font-weight: 650; }
+h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin: 1rem 0 .5rem; letter-spacing: -.03em; }
+.intro, .note { color: #536878; }
+form { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin: 1.5rem 0; }
+label { display: grid; gap: .4rem; }
+input, button { font: inherit; border: 1px solid #aab8c4; border-radius: .3rem; padding: .55rem .7rem; }
+input { background: white; color: inherit; max-width: 100%; }
+button { background: #17466d; color: white; cursor: pointer; border-color: #17466d; }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 3px solid #6ba6d9; outline-offset: 3px; }
+.cartes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.carte, .panneau { background: white; border: 1px solid #dbe1e7; border-radius: .6rem; padding: 1.25rem; }
+.carte p { margin: 0; }
+.carte strong { display: block; font-size: 2.25rem; line-height: 1.3; margin: .6rem 0 .3rem; font-variant-numeric: tabular-nums; }
+.carte a { display: inline-block; margin-top: .6rem; font-size: .9rem; }
+.succes { color: #0f766e; }
+.echecs { color: #b23c48; }
+.graphiques { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1rem; margin-top: 1rem; }
+h2 { font-size: 1.1rem; margin: 0 0 1.25rem; }
+.repartition { display: flex; align-items: center; justify-content: space-evenly; gap: 1.5rem; flex-wrap: wrap; }
+.anneau { width: 11rem; height: 11rem; border-radius: 50%; background: #e2e8ee; display: grid; place-items: center; }
+.centre { width: 7.5rem; height: 7.5rem; border-radius: 50%; background: white; display: grid; place-content: center; text-align: center; }
+.centre strong { font-size: 1.6rem; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { margin: .6rem 0; }
+.point { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .5rem; }
+.vert { background: #0f766e; }.rouge { background: #b23c48; }.gris { background: #94a3b8; }
+.legende { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .9rem; margin: .5rem 0 1rem; }
+.histogramme { display: flex; align-items: stretch; gap: .6rem; overflow-x: auto; padding-bottom: .5rem; }
+.jour { flex: 1 0 4.8rem; text-align: center; min-width: 4.8rem; }
+.valeur { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.piste { height: 12rem; display: flex; align-items: end; justify-content: center; border-bottom: 1px solid #dbe1e7; }
+.barre { width: 2rem; display: flex; flex-direction: column-reverse; min-height: 0; }
+.segment { display: block; }
+.jour time { display: block; font-size: .75rem; margin-top: .7rem; white-space: nowrap; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: .75rem; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e1e7ec; }
+.note { font-size: .85rem; line-height: 1.6; }
+#etat { min-height: 1.5rem; }
+[hidden] { display: none !important; }
+@media (max-width: 900px) { .cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); }.graphiques { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .cartes { grid-template-columns: 1fr; }form label { width: 100%; }input { width: 100%; } }
+</style>
+
+<!-- securilog-theme-v1 -->
+<style>
+html[data-theme="dark"] { color-scheme: dark; background: #0c1522; }
+html[data-theme="dark"] body { background: #0c1522; color: #e3eaf2; }
+html[data-theme="dark"] :is(header, form, .resultats, .carte, .panneau, .centre, dialog) {
+    background: #172437; color: #e3eaf2; border-color: #3a4e65; }
+html[data-theme="dark"] :is(nav, th, td) { border-color: #3a4e65; }
+html[data-theme="dark"] th { background: #22354b; color: #edf4fc; }
+html[data-theme="dark"] :is(input, select, button) {
+    background: #142135; color: #e3eaf2; border-color: #678099; }
+html[data-theme="dark"] input::placeholder { color: #a8b9cc; opacity: 1; }
+html[data-theme="dark"] input::file-selector-button {
+    background: #294560; color: #edf4fc; border-color: #678099; }
+html[data-theme="dark"] button:hover { background: #294560; }
+html[data-theme="dark"] :is(button[type="submit"], button[name="action"], #actualiser) {
+    background: #286699; color: #fff; border-color: #629bca; }
+html[data-theme="dark"] a { color: #91c9ff; }
+html[data-theme="dark"] :is(a[aria-current], .marque) { color: #edf4fc; }
+html[data-theme="dark"] :is(.note, .nom-interne, .aide-import, body > p:first-of-type) { color: #afc1d5; }
+html[data-theme="dark"] .succes { color: #64dac5; }
+html[data-theme="dark"] .echecs { color: #ff919e; }
+html[data-theme="dark"] .statut { background: #263b54; color: #d9e8f9; }
+html[data-theme="dark"] .depose { background: #203d59; color: #a5d4ff; }
+html[data-theme="dark"] :is(.echec, [role="alert"]) {
+    background: #422635; color: #ffb8c2; border-color: #a56376; }
+html[data-theme="dark"] [role="status"] {
+    background: #163b39; color: #9ce5d7; border-color: #427a72; }
+html[data-theme="dark"] #resultat-envoi li {
+    background: #172437; color: #e3eaf2; border-color: #3a4e65; }
+html[data-theme="dark"] dialog::backdrop { background: #020810bb; }
+html[data-theme="dark"] :focus-visible { outline-color: #91c9ff; }
+#securilog-theme-toggle { font: inherit; line-height: 1.3; min-height: 44px;
+    padding: .55rem .85rem; border: 1px solid #8ba0b5; border-radius: .4rem;
+    background: #fff; color: #194970; cursor: pointer; white-space: nowrap; }
+html[data-theme="dark"] #securilog-theme-toggle { background: #22354b; color: #edf4fc; }
+</style>
+<script>
+(() => {
+    const cle = 'securilog-theme';
+    const racine = document.documentElement;
+    const preference = window.matchMedia('(prefers-color-scheme: dark)');
+    let choix = null;
+    try { choix = localStorage.getItem(cle); } catch (_) {}
+    if (choix !== 'dark' && choix !== 'light') choix = null;
+    function appliquer(theme) {
+        racine.dataset.theme = theme;
+        const bouton = document.getElementById('securilog-theme-toggle');
+        if (bouton) {
+            bouton.textContent = theme === 'dark' ? 'Mode clair' : 'Mode sombre';
+            bouton.setAttribute('aria-pressed', String(theme === 'dark'));
+        }
+    }
+    appliquer(choix || (preference.matches ? 'dark' : 'light'));
+    document.addEventListener('DOMContentLoaded', () => {
+        const bouton = document.getElementById('securilog-theme-toggle');
+        if (!bouton) return;
+        appliquer(racine.dataset.theme);
+        bouton.addEventListener('click', () => {
+            choix = racine.dataset.theme === 'dark' ? 'light' : 'dark';
+            appliquer(choix);
+            try { localStorage.setItem(cle, choix); } catch (_) {}
+        });
+    });
+    preference.addEventListener('change', evenement => {
+        if (!choix) appliquer(evenement.matches ? 'dark' : 'light');
+    });
+    window.addEventListener('storage', evenement => {
+        if (evenement.key !== cle) return;
+        choix = ['dark', 'light'].includes(evenement.newValue) ? evenement.newValue : null;
+        appliquer(choix || (preference.matches ? 'dark' : 'light'));
+    });
+})();
+</script>
+
+<!-- securilog-shell-v1 -->
+<style>
+:root { --sl-bg:#f3f6fa; --sl-surface:#fff; --sl-text:#15253c; --sl-muted:#687a90;
+ --sl-border:#e2e9f1; --sl-soft:#eef4f8; --sl-accent:#009ca6; --sl-hover:#00838c; }
+html[data-theme="dark"] { --sl-bg:#0d1624; --sl-surface:#172538; --sl-text:#e5edf6;
+ --sl-muted:#a9bbcf; --sl-border:#34495f; --sl-soft:#20344a; --sl-accent:#15b7bc; --sl-hover:#0b979e; }
+* { box-sizing:border-box; }
+body.sl-layout { margin:0; padding:0; max-width:none; min-height:100vh; background:var(--sl-bg);
+ color:var(--sl-text); font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.sl-sidebar { width:224px; position:fixed; inset:0 auto 0 0; z-index:20;
+ background:linear-gradient(165deg,#172d43,#142338); color:#d7e4f0; display:flex; flex-direction:column;
+ padding:25px 14px; border-right:1px solid #22394e; }
+.sl-brand { display:flex; align-items:center; gap:10px; padding:0 10px 25px;
+ color:white!important; text-decoration:none; font-size:20px; font-weight:750; letter-spacing:-.5px; }
+.sl-brand svg { color:#12bfcb; width:30px; height:34px; flex:none; }
+.sl-sidebar nav { display:flex; flex-direction:column; align-items:stretch; gap:7px;
+ border:0!important; margin:0!important; padding:0!important; }
+.sl-sidebar nav a { display:flex; align-items:center; gap:12px; padding:12px 13px; border-radius:6px;
+ color:#d7e4f0!important; text-decoration:none; font-weight:450; border-left:3px solid transparent; }
+.sl-sidebar nav a:hover { background:#234257; }
+.sl-sidebar nav a[aria-current="page"] { background:#126574; border-left-color:#1ed6d4; color:#fff!important; font-weight:650; }
+.sl-sidebar nav svg { width:19px; height:19px; flex:none; stroke:currentColor; fill:none; stroke-width:1.7; }
+.sl-sidebar-note { margin-top:auto; padding:22px 13px 0; font-size:12px; color:#9db3c8; border-top:1px solid #2a4055; }
+.sl-workspace { margin-left:224px; min-width:0; }
+header.sl-topbar { min-height:68px; background:var(--sl-surface)!important; border-bottom:1px solid var(--sl-border)!important;
+ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 30px; }
+.sl-breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:10px; color:var(--sl-muted); font-size:12px; }
+.sl-breadcrumb a { color:var(--sl-muted)!important; text-decoration:none; }
+.sl-top-actions { display:flex; align-items:center; gap:12px; }
+.sl-local { color:var(--sl-muted); font-size:12px; white-space:nowrap; }
+#securilog-theme-toggle { background:var(--sl-surface)!important; color:var(--sl-text)!important; border:1px solid var(--sl-border)!important;
+ border-radius:6px; padding:8px 12px; font-size:12px; min-height:36px; }
+.sl-content { padding:28px 30px 35px; max-width:1600px; margin:auto; }
+.sl-content > main { max-width:none; margin:0; padding:0; }
+.sl-content h1 { font-size:clamp(25px,3vw,32px); line-height:1.2; letter-spacing:-.7px;
+ margin:2px 0 9px; font-weight:750; color:var(--sl-text); }
+.sl-content h2 { color:var(--sl-text); font-size:15px; font-weight:700; margin-top:0; }
+.sl-content :is(.note,.aide-import,.nom-interne) { color:var(--sl-muted)!important; }
+.sl-content > p:first-of-type, .sl-content main > p.note { margin:0 0 22px; }
+.sl-content a { color:#008b99; text-underline-offset:3px; }
+.sl-content :is(form,.panneau,.carte,.resultats) { background:var(--sl-surface)!important; color:var(--sl-text)!important;
+ border:1px solid var(--sl-border)!important; border-radius:9px; box-shadow:0 2px 5px #182d4203; }
+.sl-content form { padding:23px; margin:20px 0; }
+.sl-content label { color:var(--sl-text); font-weight:600; font-size:12px; }
+.sl-content :is(input,select) { font:inherit; color:var(--sl-text)!important; background:var(--sl-surface)!important;
+ border:1px solid #cbd7e3!important; border-radius:5px; padding:10px 12px; min-height:41px; }
+.sl-content input::placeholder { color:var(--sl-muted)!important; }
+.sl-content button, .sl-content .ouvrir-kibana { font:inherit; font-size:13px; font-weight:600; border-radius:5px;
+ padding:10px 16px; min-height:41px; border:1px solid #bdcedb; background:var(--sl-surface);
+ color:#167381; cursor:pointer; }
+.sl-content :is(button[type="submit"],button[name="action"],#actualiser) { background:var(--sl-accent)!important; color:#fff!important; border-color:var(--sl-accent)!important; }
+.sl-content button:hover { filter:brightness(.96); }
+.sl-content button:disabled { opacity:.45; cursor:default; }
+.sl-content :focus-visible { outline:3px solid #23c2cd; outline-offset:3px; }
+.sl-content :is(.panneau,.resultats) { padding:20px; }
+.sl-content .cartes { gap:16px; margin:18px 0; }
+.sl-content .carte { position:relative; padding:20px 18px 18px 58px; min-height:126px; }
+.sl-content .carte::before { content:'▤'; position:absolute; left:17px; top:22px; width:29px; height:29px;
+ background:#e7f5ff; color:#2893dc; display:grid; place-items:center; border-radius:7px; font-size:19px; }
+.sl-content .carte:nth-child(2)::before { content:'✓'; background:#e4f8f3; color:#079e8e; }
+.sl-content .carte:nth-child(3)::before { content:'!'; background:#fff4df; color:#e7a51b; }
+.sl-content .carte:nth-child(4)::before { content:'%'; background:#f0ebff; color:#8861d1; }
+.sl-content .carte p { font-size:12px; }
+.sl-content .carte strong { font-size:30px; margin:8px 0; letter-spacing:-.6px; }
+.sl-content .carte a { font-size:12px; }
+.sl-content .graphiques { gap:18px; }
+.sl-content .filtres { gap:16px; }
+.sl-content table { font-size:13px; width:100%; border-collapse:collapse; }
+.sl-content th { background:var(--sl-soft)!important; color:var(--sl-muted)!important; font-size:11px; font-weight:650; }
+.sl-content :is(th,td) { padding:12px 13px; border-bottom:1px solid var(--sl-border)!important; }
+.sl-content tbody tr:hover { background:var(--sl-soft); }
+.sl-content .statut { border-radius:20px; font-size:11px; padding:4px 10px; }
+.sl-content .pagination { border:0; padding:16px 0 0; gap:12px; align-items:center; }
+.sl-content .titre { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.sl-content input[type="file"] { padding:26px 20px; border:1px dashed #adc6d9!important;
+ background:var(--sl-soft)!important; width:100%; margin:10px 0; }
+.sl-content input::file-selector-button { background:var(--sl-accent)!important; color:white!important; border:0!important;
+ border-radius:5px; padding:10px 15px; font:inherit; margin-right:18px; cursor:pointer; }
+.sl-content .actions-import { margin-top:18px; }
+.sl-content progress { accent-color:var(--sl-accent); }
+.sl-content #resultat-envoi li { background:var(--sl-surface)!important; color:var(--sl-text)!important; border-color:var(--sl-border)!important; }
+.sl-content dialog { background:var(--sl-surface)!important; color:var(--sl-text)!important; border:1px solid var(--sl-border)!important; border-radius:12px; }
+.sl-footer { padding:0 30px 20px; text-align:right; color:var(--sl-muted); font-size:11px; }
+html[data-theme="dark"] .sl-content :is(input,select,button) { border-color:#4a647b!important; }
+html[data-theme="dark"] .sl-content a { color:#72d8df; }
+html[data-theme="dark"] .sl-content :is(.succes,[role="status"]) { color:#7fe4cc; }
+html[data-theme="dark"] .sl-content :is(.echecs,[role="alert"]) { color:#ffadba; }
+html[data-theme="dark"] .sl-content .centre { background:var(--sl-surface)!important; }
+@media(max-width:1100px) { .sl-content .cartes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .sl-content .graphiques { grid-template-columns:1fr; } }
+@media(max-width:760px) {
+ .sl-sidebar { position:static; width:auto; padding:15px; }
+ .sl-brand { padding:0 0 12px; }
+ .sl-sidebar nav { flex-direction:row; flex-wrap:wrap; gap:5px; }
+ .sl-sidebar nav a { font-size:12px; padding:8px; }
+ .sl-sidebar-note { display:none; }
+ .sl-workspace { margin-left:0; }
+ header.sl-topbar { padding:10px 16px; min-height:58px; }
+ .sl-local { display:none; }
+ .sl-content { padding:22px 16px; }
+ .sl-content form { padding:16px; }
+ .sl-content .carte { padding-left:48px; }
+ .sl-footer { padding:0 16px 15px; }
+}
+@media(max-width:420px) { .sl-content .cartes { grid-template-columns:1fr; } }
+</style>
+
+<style>
+.sl-repartitions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:18px 0; }
+.sl-repartition { display:grid; gap:16px; padding:8px 0; }
+.sl-repartition-ligne { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 16px; font-size:14px; }
+.sl-repartition-ligne a { overflow-wrap:anywhere; }
+.sl-repartition-compte { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sl-repartition-piste { grid-column:1 / -1; height:12px; border-radius:6px; background:var(--sl-soft,#eaf1f7); overflow:hidden; }
+.sl-repartition-barre { display:block; height:100%; border-radius:6px; }
+@media(max-width:1000px) { .sl-repartitions { grid-template-columns:1fr; } }
+
+</style>
+
+<style id="securilog-dashboard-ajuste-v1">
+/* Ces regles ne concernent que la vue d'ensemble. */
+body.sl-dashboard-fit .sl-content {width:100%; max-width:none;}
+body.sl-dashboard-fit header.sl-topbar > div {margin:0; padding:0; max-width:none;}
+body.sl-dashboard-fit .sl-dashboard-heading {min-width:0;}
+body.sl-dashboard-fit .sl-dashboard-heading .intro {color:var(--sl-muted); margin:4px 0 0;}
+body.sl-dashboard-fit .sl-dashboard-infos {font-size:12px; color:var(--sl-muted); margin-top:12px;}
+body.sl-dashboard-fit .sl-dashboard-infos summary {cursor:pointer; width:fit-content;}
+body.sl-dashboard-fit .sl-dashboard-infos .note {margin:8px 0; font-size:12px;}
+body.sl-dashboard-fit .histogramme .jour {position:relative;}
+@media (min-width:1100px) and (min-height:680px) {
+ body.sl-dashboard-fit .sl-workspace {
+   height:100dvh; display:grid; grid-template-rows:52px minmax(0,1fr) 18px; min-width:0;
+ }
+ body.sl-dashboard-fit .sl-topbar {min-height:0; padding:8px 18px;}
+ body.sl-dashboard-fit .sl-content {
+   margin:0; padding:12px 18px; min-height:0; display:flex;
+ }
+ body.sl-dashboard-fit .sl-content > main {
+   width:100%; min-height:0; display:grid;
+   grid-template-rows:auto auto auto minmax(0,1fr); gap:8px;
+ }
+ body.sl-dashboard-fit .sl-content h1 {font-size:24px; margin:0; line-height:1.15;}
+ body.sl-dashboard-fit .sl-dashboard-heading .intro {font-size:11px; line-height:1.3; margin-top:3px;}
+ body.sl-dashboard-fit #filtres {
+   display:grid; grid-template-columns:minmax(180px,1.4fr) minmax(140px,1fr) minmax(140px,1fr) auto;
+   align-items:end; gap:12px; padding:9px 12px; margin:0;
+ }
+ body.sl-dashboard-fit #filtres label {font-size:11px; gap:3px; min-width:0; width:auto;}
+ body.sl-dashboard-fit #filtres :is(input,button) {
+   min-height:34px; height:34px; padding:6px 9px; font-size:12px; width:100%;
+ }
+ body.sl-dashboard-fit #etat {
+   min-height:0; margin:0; font-size:11px; line-height:16px;
+   border-radius:4px; padding:2px 8px;
+ }
+ body.sl-dashboard-fit #contenu {
+   min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+   grid-template-rows:82px minmax(120px,1fr) minmax(135px,1fr) auto; gap:10px;
+ }
+ body.sl-dashboard-fit .sl-content .cartes {
+   grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0; gap:10px;
+ }
+ body.sl-dashboard-fit .sl-content .carte {min-height:0; padding:9px 10px 7px 43px;}
+ body.sl-dashboard-fit .sl-content .carte::before {
+   width:24px; height:24px; font-size:16px; left:10px; top:11px;
+ }
+ body.sl-dashboard-fit .sl-content .carte p {font-size:11px; line-height:1.25;}
+ body.sl-dashboard-fit .sl-content .carte strong {font-size:26px; line-height:1.15; margin:4px 0 2px;}
+ body.sl-dashboard-fit .sl-content .carte a {font-size:10px; margin-top:2px;}
+ body.sl-dashboard-fit .sl-content .carte .note {font-size:9px; line-height:1.25; margin:0;}
+ body.sl-dashboard-fit :is(.sl-repartitions,.graphiques) {display:contents;}
+ body.sl-dashboard-fit .sl-content .panneau {
+   min-width:0; min-height:0; padding:10px 12px; display:flex; flex-direction:column;
+   position:relative;
+ }
+ body.sl-dashboard-fit .sl-content .panneau h2 {
+   flex:none; font-size:13px; line-height:18px; margin:0 0 6px;
+ }
+ body.sl-dashboard-fit .sl-repartition {
+   flex:1; min-height:0; overflow:auto; display:grid;
+   align-content:space-evenly; padding:0; gap:5px;
+ }
+ body.sl-dashboard-fit .sl-repartition-ligne {
+   font-size:11px; line-height:15px; gap:2px 10px;
+ }
+ body.sl-dashboard-fit .sl-repartition-compte {white-space:nowrap;}
+ body.sl-dashboard-fit .sl-repartition-piste {height:5px;}
+ body.sl-dashboard-fit .repartition {
+   flex:1; min-height:0; flex-wrap:nowrap; gap:16px; justify-content:space-evenly;
+ }
+ body.sl-dashboard-fit .anneau {
+   width:clamp(92px,12vh,140px); height:auto; aspect-ratio:1; flex:none;
+ }
+ body.sl-dashboard-fit .centre {width:68%; height:auto; aspect-ratio:1;}
+ body.sl-dashboard-fit .centre strong {font-size:16px;}
+ body.sl-dashboard-fit .centre span {font-size:10px;}
+ body.sl-dashboard-fit .repartition ul {font-size:11px;}
+ body.sl-dashboard-fit .repartition li {margin:7px 0;}
+ body.sl-dashboard-fit .legende {font-size:10px; margin:0 0 4px; gap:12px;}
+ body.sl-dashboard-fit .point {width:6px; height:6px; margin-right:4px;}
+ body.sl-dashboard-fit .histogramme {
+   flex:1; min-height:45px; gap:3px; overflow:visible; padding:0;
+ }
+ body.sl-dashboard-fit .jour {flex:1 1 0; min-width:0; display:flex; flex-direction:column;}
+ body.sl-dashboard-fit .jour .valeur {visibility:hidden; height:12px; font-size:8px; white-space:nowrap;}
+ body.sl-dashboard-fit .jour .piste {height:auto; min-height:20px; flex:1;}
+ body.sl-dashboard-fit .jour .barre {width:85%; max-width:26px;}
+ body.sl-dashboard-fit .jour time {
+   visibility:hidden; height:12px; font-size:9px; margin-top:3px;
+   align-self:center; width:max-content; line-height:12px;
+ }
+ body.sl-dashboard-fit .jour:nth-child(5n+1) :is(time,.valeur),
+ body.sl-dashboard-fit .jour:last-child :is(time,.valeur) {visibility:visible;}
+ body.sl-dashboard-fit #note-dates {font-size:9px; line-height:1.25; margin:4px 0;}
+ body.sl-dashboard-fit .graphiques details {font-size:10px; margin-top:3px;}
+ body.sl-dashboard-fit .graphiques details[open] {
+   position:absolute; inset:32px 10px 8px; z-index:5; padding:8px;
+   overflow:auto; background:var(--sl-surface); border:1px solid var(--sl-border); border-radius:6px;
+   box-shadow:0 4px 16px #0003;
+ }
+ body.sl-dashboard-fit .graphiques details summary {cursor:pointer;}
+ body.sl-dashboard-fit .sl-dashboard-infos {grid-column:1/-1; margin:0; font-size:10px; line-height:16px;}
+ body.sl-dashboard-fit .sl-dashboard-infos .note {font-size:11px; margin:6px 0;}
+ body.sl-dashboard-fit .sl-footer {padding:0 18px; font-size:9px; line-height:18px;}
+ body.sl-dashboard-fit .sl-sidebar {padding-top:18px; padding-bottom:16px;}
+ body.sl-dashboard-fit .sl-brand {padding-bottom:18px;}
+ body.sl-dashboard-fit .sl-sidebar nav a {padding:9px 12px; font-size:13px;}
+}
+</style>
+
+<style id="securilog-alerte-clignotante-v1">
+.sl-alerte-indicateur {display:inline-flex;align-items:center;justify-content:center;flex:none;
+ width:36px;height:36px;color:var(--sl-muted,#708399);border-radius:50%;position:relative;}
+.sl-alerte-indicateur svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;}
+.sl-alerte-indicateur.sl-alerte-active {color:#e32649;background:#e3264915;}
+html[data-theme="dark"] .sl-alerte-indicateur.sl-alerte-active {color:#ff5f7f;background:#ff5f7f18;}
+.sl-alerte-indicateur.sl-alerte-active svg {animation:sl-alerte-clignote 1.2s ease-in-out infinite;}
+.sl-alerte-indicateur.sl-alerte-indisponible {color:#c28b17;}
+.sl-alerte-texte {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+@keyframes sl-alerte-clignote {0%,100%{opacity:1;transform:scale(1);}50%{opacity:.25;transform:scale(.88);}}
+@media (prefers-reduced-motion:reduce) {.sl-alerte-indicateur.sl-alerte-active svg {animation:none;}}
+</style>
+<style id="securilog-ml-historique-style-v1">
+.sl-ml-bandeau {grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--sl-surface,#fff);border:1px solid var(--sl-border,#cbd5e1);border-left:3px solid #8761c5;border-radius:8px;padding:7px 12px;margin:10px 0;font-size:12px;min-width:0;}
+.sl-ml-bandeau>div {display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0;}
+.sl-ml-bandeau button,#sl-ml-dialogue button {font:inherit;padding:6px 12px;cursor:pointer;border:1px solid var(--sl-border,#a8bac7);border-radius:5px;background:var(--sl-surface,#fff);color:var(--sl-text,#172b3a);white-space:nowrap;}
+.sl-ml-bandeau button:disabled {opacity:.5;cursor:default;}
+#sl-ml-dialogue {width:min(1100px,95vw);max-height:88dvh;overflow:auto;padding:20px;border:1px solid var(--sl-border,#cbd5e1);border-radius:12px;background:var(--sl-surface,#fff);color:var(--sl-text,#172b3a);}
+#sl-ml-dialogue::backdrop {background:#061222aa;}
+#sl-ml-dialogue h2 {margin:0;font-size:20px;}
+.sl-ml-entete,.sl-ml-outils {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.sl-ml-explication,.sl-ml-legende {font-size:12px;line-height:1.5;color:var(--sl-muted,#526677);}
+.sl-ml-indicateurs {display:flex;gap:12px;flex-wrap:wrap;}
+.sl-ml-indicateurs span {padding:8px 12px;background:#8761c515;border:1px solid #8761c550;border-radius:7px;font-size:13px;}
+#sl-ml-courbe {display:block;width:100%;height:auto;min-height:130px;background:#64748b08;border:1px solid var(--sl-border,#cbd5e1);border-radius:6px;}
+.sl-ml-outils {margin:12px 0;font-size:13px;}
+.sl-ml-outils label {display:flex;gap:8px;align-items:center;}
+.sl-ml-outils select {font:inherit;padding:6px;background:var(--sl-surface,#fff);color:var(--sl-text,#172b3a);border:1px solid var(--sl-border,#a8bac7);border-radius:5px;}
+.sl-ml-table {overflow:auto;max-height:32dvh;}
+#sl-ml-dialogue table {width:100%;border-collapse:collapse;font-size:12px;}
+#sl-ml-dialogue :is(th,td) {padding:9px;text-align:left;border-bottom:1px solid var(--sl-border,#cbd5e1);white-space:nowrap;}
+#sl-ml-dialogue th {position:sticky;top:0;background:var(--sl-surface,#fff);z-index:1;}
+#sl-ml-dialogue .sl-ml-signal {color:#b42342;font-weight:700;}
+html[data-theme="dark"] #sl-ml-dialogue .sl-ml-signal {color:#ff91a5;}
+#sl-ml-dialogue td a {display:block;}
+@media(min-width:1100px) and (min-height:680px) {
+body.sl-dashboard-fit #contenu {grid-template-rows:82px minmax(100px,1fr) minmax(110px,1fr) auto auto;}
+body.sl-dashboard-fit .sl-ml-bandeau {margin:0;padding:5px 10px;font-size:11px;}
+}
+@media(max-width:600px) {.sl-ml-bandeau {align-items:flex-start;}.sl-ml-bandeau>div {gap:4px;}#sl-ml-dialogue {padding:12px;}}
+</style>
+<style id="securilog-ml-periode-style-v1">
+#sl-ml-selection {display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px;padding:12px;margin:12px 0;}
+#sl-ml-selection label {display:grid;gap:5px;font-size:13px;min-width:0;}
+#sl-ml-selection input {width:100%;min-width:0;padding:8px;font:inherit;border:1px solid var(--sl-border,#9aabb7);border-radius:5px;background:var(--sl-surface,#fff);color:var(--sl-text,#172b3a);}
+#sl-ml-etat {padding:8px;border-radius:5px;font-size:13px;}
+#sl-ml-resultats[hidden] {display:none!important;}
+@media(max-width:700px) { #sl-ml-selection {grid-template-columns:1fr;}}
+</style>
+<style>
+.ml-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.ml-tabs button{padding:12px 18px}.ml-tabs button[aria-pressed=true]{background:#126574!important;color:white!important;border-color:#15b7bc!important}
+.ml-section{background:var(--sl-surface);border:1px solid var(--sl-border);border-radius:12px;padding:24px;margin-bottom:24px}.ml-section h2{font-size:20px}.ml-section p{line-height:1.65}.ml-scroll{overflow:auto}.ml-scroll table{border-collapse:collapse;min-width:1050px;width:100%}.ml-scroll td,.ml-scroll th{border-bottom:1px solid var(--sl-border);padding:14px;text-align:left;vertical-align:top}.ml-scroll td:last-child{min-width:300px}.ml-scroll select,.ml-scroll textarea{width:100%;display:block;font:inherit;padding:9px;margin:0 0 9px;border:1px solid var(--sl-border);border-radius:6px;background:var(--sl-bg);color:var(--sl-text)}.ml-scroll td span{display:block;font-size:12px;margin-top:7px}.ml-scroll td:first-child{min-width:190px;overflow-wrap:anywhere}.ml-counts{padding:18px;border-radius:8px;background:var(--sl-soft);font-weight:600}.ml-export{display:inline-block;padding:10px 0;margin-right:20px}
+#sl-ml-dialogue{display:block;position:static;max-width:none;width:auto;padding:0;border:0;background:transparent;color:inherit;max-height:none;overflow:visible}#sl-ml-selection{display:flex;flex-wrap:wrap;align-items:end;gap:16px}#sl-ml-selection label{display:grid;gap:8px}#sl-ml-courbe{width:100%;height:auto}#sl-ml-resultats[hidden],.ml-section[hidden]{display:none!important}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+</style><style id="securilog-ml-logs-fenetre-v1">
+.ml-detail-row[hidden]{display:none!important}.ml-detail-row td{white-space:normal!important;min-width:0!important}.ml-log-message{border:1px solid var(--sl-border);border-radius:8px;padding:12px;margin:12px 0;max-width:1100px}.ml-log-message p{font-weight:600}.ml-log-message pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 system-ui}.ml-log-message small{display:block;overflow-wrap:anywhere}.ml-log-warning{border:1px solid #c58b35;padding:12px;border-radius:6px} .ml-annotation-guide{padding:12px;border:1px solid var(--sl-border);border-radius:8px;line-height:1.6}
+</style>
+
+
+</head>
+<body class="sl-layout">
+<aside class="sl-sidebar" aria-label="Menu SecuriLog">
+<a class="sl-brand" href="{{ url_for('tableau_de_bord') }}">
+<svg viewBox="0 0 32 36" fill="none" aria-hidden="true"><path d="M16 2 29 7v10c0 8-8 14-13 17C11 31 3 25 3 17V7z" stroke="currentColor" stroke-width="2.5"/><path d="m10 17 4 4 8-9" stroke="currentColor" stroke-width="2.5"/></svg>SecuriLog</a>
+<nav aria-label="Navigation principale"><a href="{{ url_for('tableau_de_bord') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Vue d’ensemble</span></a><a href="{{ url_for('preview') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg><span>Importer des logs</span></a><a href="{{ url_for('page_evenements') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><span>Tous les logs</span></a><a href="{{ url_for('page_evenements', service='windows-dns') }}" {% if request.endpoint == 'page_evenements' and request.args.get('service', '').lower() == 'windows-dns' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg><span>Activité DNS</span></a><a href="{{ url_for('page_fichiers_importes') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span>Fichiers importés</span></a><a href="{{ url_for('page_analyses_kibana') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V10h4v11M10 21V4h4v17M16 21V7h4v14"/></svg><span>Analyses Kibana</span></a><a href="/ml" {% if request.path.startswith("/ml") %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="m7 9 4 6m6-6-4 6M9 6h6"/></svg><span>Machine Learning</span></a></nav>
+<div class="sl-sidebar-note">Analyse des événements<br>de sécurité et d’authentification</div>
+</aside>
+<div class="sl-workspace">
+<header class="sl-topbar">
+<div class="sl-breadcrumb"><a href="{{ url_for('tableau_de_bord') }}">SecuriLog</a><span aria-hidden="true">›</span><span>Machine Learning</span></div>
+<div class="sl-top-actions"><span class="sl-alerte-indicateur" data-sl-alerte-indicateur role="status" aria-live="polite" title="Vérification des alertes…"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4M12 2V1"/></svg><span class="sl-alerte-texte">Vérification des alertes…</span></span><button id="securilog-theme-toggle" type="button" aria-label="Basculer le mode sombre" aria-pressed="false">Mode sombre</button><span class="sl-local">Espace local</span></div>
+</header>
+<div class="sl-content">
+
+
+<main><h1>Machine Learning</h1><style>
+#authnav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
+#authnav button[aria-pressed=true]{background:#126574;color:white;border-color:#42d3c9}
+.authbox{padding:22px;border:1px solid var(--sl-border,#38546c);border-radius:14px;background:var(--sl-surface);overflow:auto;margin:14px 0}
+.authgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.authbox strong{color:#19adab;font-size:1.55rem}.authbox td,.authbox th{padding:10px;text-align:center}
+.authbox .good{background:#116355;color:white}.authbox .bad{background:#853947;color:white}
+#authroot [hidden],#authroot[hidden]{display:none!important}
+</style>
+<p>Activité Windows et classification expérimentale des authentifications</p>
+<div id="authnav"><button>Détection d’anomalies</button><button>Dataset</button><button>Entraînement et versions</button><button>Classification en temps réel</button></div>
+<div id="authroot" hidden><div id="authinfo" role="status"></div><div id="authbody"></div></div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const el=id=>document.getElementById(id), btn=[...el('authnav').children],body=el('authbody')
+let tab=0,data=null,metric='f1'
+const pct=x=>x===''?'—':(100*Number(x)).toFixed(2).replace('.',',')+' %'
+const box=s=>'<div class="authbox">'+s+'</div>'
+const grid=s=>'<div class="authgrid">'+s+'</div>'
+const matrix=(a,b,c,d)=>'<table><tr><th>Réel ↓ / Prédit →</th><th>Normal</th><th>Anomalie</th></tr><tr><th>Normal</th><td class="good">'+a+'</td><td class="bad">'+b+'</td></tr><tr><th>Anomalie</th><td class="bad">'+c+'</td><td class="good">'+d+'</td></tr></table>'
+function render(){
+ if(!tab||!data)return
+ const d=data
+ if(tab===1)body.innerHTML=grid(['100|Séquences simulées','3|Sessions Windows contrôlées','7|Minutes sans étiquette','18|Minutes réservées au test'].map(t=>box('<strong>'+t.split('|')[0]+'</strong><p>'+t.split('|')[1]+'</p>')).join(''))+box('<h2>Données d’apprentissage</h2><p>50 activités normales et 50 anomalies simulées. Les volumes habituels proviennent des fenêtres sans échec parmi les 53 fenêtres historiques d’apprentissage.</p><p>V1 utilise les tentatives et les échecs. V2 ajoute les succès, le taux d’échec, le maximum d’échecs en dix secondes, les échecs, les succès et les minutes actives sur cinq minutes.</p><p>Lot '+d.lot+' · '+d.profils+' profils V2 distincts</p>')
+ if(tab===2){
+ let svg='<svg viewBox="0 0 650 250" style="width:100%;min-width:420px" role="img" aria-label="Progression sur simulation"><g fill="currentColor" font-size="12">'
+ for(let n=0;n<=100;n+=25)svg+='<text x="3" y="'+(214-1.9*n)+'">'+n+'%</text><path stroke="currentColor" opacity=".2" d="M48 '+(210-1.9*n)+'h580"/>'
+ for(let n=10;n<=100;n+=10)svg+='<text x="'+(n*6)+'" y="236">'+n+'%</text>'
+ for(let v of ['v1','v2'])svg+='<polyline fill="none" stroke="'+(v==='v1'?'#e89b3e':'#16bcb6')+'" stroke-width="3" points="'+d.scores.filter(r=>r.version===v&&r[metric]!=='').map(r=>(10+r.pourcentage*6)+','+(210-r[metric]*190)).join(' ')+'"/>'
+ body.innerHTML=box('<h2>Arbres de décision · Simulation</h2><p>'+d.run+' · Profondeur maximale 3 · Validation croisée en cinq groupes</p><select id="authmetric"><option value="f1">F1</option><option value="precision">Précision</option><option value="rappel">Rappel</option></select> <b style="color:#e89b3e">V1</b> · <b style="color:#16bcb6">V2</b>'+svg+'</g></svg><p>Part des 100 exemples avant exclusion du groupe évalué. Les résultats mesurent la reconnaissance des scénarios simulés.</p>'+d.scores.map(r=>'<details><summary>'+r.version.toUpperCase()+' · '+r.pourcentage+' % · F1 '+pct(r.f1)+'</summary><p>Précision '+pct(r.precision)+' · Rappel '+pct(r.rappel)+' · '+(r.secondes*1000).toFixed(2)+' ms</p>'+(r.f1===''?'Indisponible':matrix(r.vn,r.fp,r.fn,r.vp))+'</details>').join(''))+'<h2>Windows · Trois sessions contrôlées liées</h2>'+grid(['v1','v2'].map(v=>box('<b>'+v.toUpperCase()+' · F1 '+pct(d.ctrl[v].f1)+'</b>'+matrix(...d.ctrl[v].matrice.flat()))).join(''))+box('<p>Évaluation '+d.eval+' · Les deux modèles ont prédit une activité normale sur les sept minutes historiques. Sans étiquettes indépendantes, aucun score historique ne peut être calculé.</p>')
+ el('authmetric').value=metric
+ el('authmetric').onchange=e=>{metric=e.target.value;render()}
+ }
+ if(tab===3)body.innerHTML=box('<h2>V2 · Authentifications</h2><p>Dernières minutes UTC terminées avec activité, sur 24 h. Comptes techniques identifiés et compte de test exclus. Une anomalie prédite reste à vérifier.</p><p>Dernier événement admissible '+d.last+'</p><table><tr><th>Minute UTC</th><th>Compte masqué</th><th>Tentatives</th><th>Échecs sur 5 min</th><th>V2</th></tr>'+d.live.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td class="'+(r[4]?'bad':'good')+'">'+(r[4]?'Anomalie possible':'Normale')+'</td></tr>').join('')+'</table>'+(d.live.length?'':'Aucune minute admissible.') )
+}
+function select(i){tab=i;btn.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));el('anomalies').hidden=i!==0;el('authroot').hidden=i===0;render()}
+btn.forEach((b,i)=>b.onclick=()=>select(i));select(0)
+async function refresh(){try{let res=await fetch('/ml/auth-etat',{cache:'no-store'});if(!res.ok)throw Error();let first=!data;data=await res.json();el('authinfo').textContent=(Date.now()-data.ts*1000>45000?'Surveillance interrompue ou retardée · ':'Dernier calcul · ')+new Date(data.ts*1000).toLocaleString('fr-FR');if(first||tab===3)render()}catch{el('authinfo').textContent='Actualisation impossible. Les résultats affichés peuvent être anciens.'}}
+refresh();setInterval(refresh,15000)
+})
+</script>
+<section id="anomalies" class="ml-section">
+<h2>Détection d’anomalies · Isolation Forest</h2>
+<p>Le modèle repère les activités inhabituelles. Un signalement demande un examen des logs ; il ne confirme pas à lui seul une anomalie validée.</p>
+<p><a href="/ml/comparaison" target="_blank" rel="noopener">Ouvrir la comparaison historique Isolation Forest / LOF</a></p>
+<span id="sl-ml-resume" hidden></span><section id="sl-ml-dialogue" aria-labelledby="sl-ml-titre">
+ <div class="sl-ml-entete"><h2 id="sl-ml-titre">Analyser une période · Isolation Forest</h2></div>
+ <p id="sl-ml-reference" class="sl-ml-explication">Chargement des informations du modèle…</p>
+ <form id="sl-ml-selection">
+  <label>Début (UTC)<input id="sl-ml-debut" type="datetime-local" step="60" required></label>
+  <label>Fin (UTC)<input id="sl-ml-fin" type="datetime-local" step="60" required></label>
+  <button id="sl-ml-analyser" type="submit">Analyser cette période</button>
+ </form>
+ <p id="sl-ml-etat" role="status" aria-live="polite">Choisis une période de sept jours maximum, puis lance l’analyse.</p>
+ <div id="sl-ml-resultats" hidden>
+  <p id="sl-ml-dates"></p>
+  <div class="sl-ml-indicateurs" id="sl-ml-indicateurs"></div>
+  <p id="sl-ml-couverture" class="sl-ml-explication"></p>
+  <p id="sl-ml-reference-avertissement" class="sl-ml-explication"></p>
+  <svg id="sl-ml-courbe" viewBox="0 0 900 180" role="img" aria-label="Scores des fenêtres de la période sélectionnée"></svg>
+  <p class="sl-ml-legende">Chaque point représente cinq minutes analysées. Rose : score supérieur au seuil. Bleu : sous le seuil. Les interruptions ne sont pas reliées. Le score n’est pas une probabilité d’attaque.</p>
+  <div class="sl-ml-outils"><label>Afficher <select id="sl-ml-filtre"><option value="signaux">Périodes à examiner</option><option value="toutes">Toutes les périodes analysées</option></select></label><span id="sl-ml-compte"></span></div>
+  <div class="sl-ml-table"><table><thead><tr><th>Période (UTC)</th><th>Système</th><th>Application</th><th>Erreurs</th><th>Score</th><th>Décision</th><th>Logs de la journée</th></tr></thead><tbody id="sl-ml-lignes"></tbody></table></div>
+ </div>
+ <p class="sl-ml-explication">Le modèle et son seuil restent fixes : cette recherche ne réentraîne pas le modèle. Elle évalue les logs Système et Application du poste appris. Les nouveaux résultats apparaissent après chaque clic sur Analyser. La cloche d’authentification reste distincte.</p>
+</section>
+</section>
+
+
+
+</main></div></div><script id="securilog-ml-periode-script-v1">
+(() => {
+ const el=id=>document.getElementById(id);
+ const ouvrir=el('sl-ml-ouvrir'),dialogue=el('sl-ml-dialogue'),form=el('sl-ml-selection');
+ const debut=el('sl-ml-debut'),fin=el('sl-ml-fin'),bouton=el('sl-ml-analyser');
+ const etat=el('sl-ml-etat'),resultats=el('sl-ml-resultats'),filtre=el('sl-ml-filtre');
+ const format=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:4,maximumFractionDigits:4});
+ const dates=new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',dateStyle:'short',timeStyle:'short'});
+ let donnees=null,enCours=false;
+ function texte(id,value){el(id).textContent=value;}
+ const end=new Date(Math.floor(Date.now()/300000)*300000);
+ fin.value=end.toISOString().slice(0,16);debut.value=new Date(end.getTime()-86400000).toISOString().slice(0,16);
+
+
+ function dessiner(){
+  const svg=el('sl-ml-courbe');svg.replaceChildren();
+  if(!donnees.periodes.length)return;
+  const ns='http://www.w3.org/2000/svg';
+  function element(name,attrs){const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));svg.appendChild(n);return n;}
+  const minimum=Date.parse(donnees.debut_utc),maximum=Date.parse(donnees.fin_utc);
+  const scores=donnees.periodes.map(r=>r.score).concat([donnees.seuil]);
+  const bas=Math.min(...scores)-.03,haut=Math.max(...scores)+.03;
+  const x=t=>30+840*(t-minimum)/Math.max(1,maximum-minimum),y=s=>145-120*(s-bas)/(haut-bas);
+  element('line',{x1:30,x2:870,y1:y(donnees.seuil),y2:y(donnees.seuil),stroke:'#b87400','stroke-dasharray':'5 4'});
+  element('text',{x:32,y:18,fill:'currentColor','font-size':12}).textContent='Seuil fixe '+format.format(donnees.seuil);
+  for(const r of donnees.periodes){const n=element('circle',{cx:x(Date.parse(r.debut_utc)),cy:y(r.score),r:r.a_examiner?4:2.5,fill:r.a_examiner?'#ed5276':'#3083bd'});const title=document.createElementNS(ns,'title');title.textContent=dates.format(new Date(r.debut_utc))+' UTC · '+format.format(r.score);n.appendChild(title);}
+  element('text',{x:30,y:173,fill:'currentColor','font-size':11}).textContent=dates.format(new Date(minimum))+' UTC';
+  element('text',{x:870,y:173,fill:'currentColor','font-size':11,'text-anchor':'end'}).textContent=dates.format(new Date(maximum))+' UTC';
+ }
+ function afficherLignes(){
+  const rows=donnees.periodes.filter(r=>filtre.value==='toutes'||r.a_examiner);
+  const tbody=el('sl-ml-lignes');tbody.replaceChildren();texte('sl-ml-compte',rows.length+' période(s) affichée(s)');
+  for(const r of rows){
+   const tr=document.createElement('tr');
+   [dates.format(new Date(r.debut_utc))+' → '+dates.format(new Date(r.fin_utc)),r.systeme_evenements,r.application_evenements,r.erreurs_systeme_application,format.format(r.score),r.a_examiner?'À examiner':'Sous le seuil'].forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v);if(i===5&&r.a_examiner)td.className='sl-ml-signal';tr.appendChild(td);});
+   const liens=document.createElement('td');
+   for(const [service,label] of [['windows-system','Système'],['windows-application','Application']]){const a=document.createElement('a');const jour=r.debut_utc.slice(0,10);a.href="{{ url_for('page_evenements') }}?"+new URLSearchParams({service,origine:'windows_real',debut:jour,fin:jour});a.textContent=label+' (journée)';a.target='_blank';a.rel='noopener';liens.appendChild(a);}
+   tr.appendChild(liens);tbody.appendChild(tr);
+  }
+  if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent=donnees.nombre_fenetres?'Aucune période signalée dans cette sélection. Cela ne garantit pas l’absence d’incident.':'Aucune fenêtre exploitable : la période ne peut pas être évaluée.';tr.appendChild(td);tbody.appendChild(tr);}
+ }
+ filtre.addEventListener('change',()=>{if(donnees)afficherLignes();});
+ // Une modification des dates invalide visuellement les anciens resultats.
+ for(const input of [debut,fin])input.addEventListener('input',()=>{resultats.hidden=true;donnees=null;etat.textContent='Dates modifiées. Lance une nouvelle analyse.';texte('sl-ml-resume','Nouvelle période à analyser.');});
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();if(enCours)return;
+  const start=new Date(debut.value+'Z'),stop=new Date(fin.value+'Z');
+  if(!Number.isFinite(start.getTime())||!Number.isFinite(stop.getTime())||stop<=start){etat.textContent='Choisis des dates valides et une fin après le début.';return;}
+  enCours=true;bouton.disabled=true;debut.readOnly=true;fin.readOnly=true;donnees=null;resultats.hidden=true;
+  etat.textContent='Lecture des logs et calcul des scores…';texte('sl-ml-resume','Analyse en cours…');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),28000);
+  try{
+   const params=new URLSearchParams({debut:start.toISOString(),fin:stop.toISOString()});
+   const response=await fetch("{{ url_for('espace_ml.analyser') }}?"+params,{cache:'no-store',signal:controller.signal});
+   const d=await response.json();
+   if(!response.ok)throw new Error(d.erreur||'Analyse indisponible.');
+   if(d.nature!=='selection_periode'||!Array.isArray(d.periodes))throw new Error('Réponse invalide.');
+   donnees=d;document.dispatchEvent(new CustomEvent('sl-ml-analysis',{detail:d}));
+   texte('sl-ml-dates','Période évaluée : '+dates.format(new Date(d.debut_utc))+' → '+dates.format(new Date(d.fin_utc))+' UTC · Poste : '+d.poste+'.');
+   const indicateurs=el('sl-ml-indicateurs');indicateurs.replaceChildren();
+   const s=d.statistiques;
+   const nonAnalysees=s.fenetres_possibles-d.nombre_fenetres;
+   for(const v of [d.nombre_fenetres+' fenêtres analysées',d.nombre_signaux+' à examiner',nonAnalysees+' fenêtres non analysées']){const span=document.createElement('span');span.textContent=v;indicateurs.appendChild(span);}
+   texte('sl-ml-couverture',s.documents_lus+' documents lus · '+(s.doublons_exclus||0)+' doublons exclus · '+(s.documents_inexploitables||0)+' documents inexploitables. Fenêtres sans événement : '+s.fenetres_sans_evenement+' ; avec une source sans événement : '+(s.fenetres_source_sans_evenement||0)+'. Les absences ne sont pas classées normales ; une collecte incomplète reste possible. Les limites sont arrondies vers les fenêtres complètes de cinq minutes.');
+   texte('sl-ml-reference-avertissement',d.inclut_periode_reference?'La sélection recoupe des dates antérieures à la fin de calibration : ces scores ne constituent pas une validation indépendante.':'Les périodes sélectionnées sont postérieures à la calibration. Les résultats restent à vérifier, sans étiquettes d’attaque.');
+   texte('sl-ml-resume',d.nombre_fenetres?d.nombre_signaux+' période(s) à examiner sur '+d.nombre_fenetres+' analysées':'Période sans fenêtres exploitables');
+   filtre.value='signaux';afficherLignes();dessiner();resultats.hidden=false;
+   etat.textContent=d.nombre_fenetres?'Analyse terminée. Les résultats concernent la période indiquée ci-dessous.':'Aucune période analysable : vérifie les dates et la collecte Système/Application.';
+  }catch(e){etat.textContent=e.name==='AbortError'?'Délai dépassé. Réduis la période et réessaie.':e.message;texte('sl-ml-resume','Analyse indisponible · aucun résultat affiché');}
+  finally{clearTimeout(timer);enCours=false;bouton.disabled=false;debut.readOnly=false;fin.readOnly=false;}
+ });
+ async function chargerReference(){
+  try{const r=await fetch("{{ url_for('ml_periode.api_modele') }}",{cache:'no-store',signal:AbortSignal.timeout(10000)});const d=await r.json();if(!r.ok)throw new Error();texte('sl-ml-reference','Modèle fixe pour '+d.poste+' · Système, Application et erreurs · Seuil '+format.format(d.seuil)+' · Entraîné le '+dates.format(new Date(d.date_entrainement_utc))+' UTC. Dates ci-dessous saisies en UTC.');}
+  catch(_){texte('sl-ml-reference','Informations du modèle indisponibles. Les dates sont saisies en UTC.');}
+ }
+ chargerReference();
+})();
+</script>
+
+<script id="securilog-alerte-clignotante-poll-v1">
+(() => {
+ let enCours=false;
+ function afficherEtat(nombre,erreur) {
+    for (const icone of document.querySelectorAll("[data-sl-alerte-indicateur]")) {
+        icone.classList.toggle("sl-alerte-active",!erreur && nombre>0);
+        icone.classList.toggle("sl-alerte-indisponible",Boolean(erreur));
+        const texte=erreur ? "Évaluation des alertes indisponible."
+            : nombre>0 ? nombre+" poste(s) avec une alerte : au moins 5 échecs Windows distincts en 5 minutes."
+            : "Aucune alerte détectée dans les événements évalués.";
+        icone.title=texte;
+        const lecteur=icone.querySelector(".sl-alerte-texte");
+        if (lecteur.textContent!==texte) lecteur.textContent=texte;
+    }
+ }
+ async function actualiser() {
+    if(enCours)return;
+    enCours=true;
+    const controleur=new AbortController();
+    const delai=setTimeout(()=>controleur.abort(),10000);
+    try {
+        const reponse=await fetch("{{ url_for('api_alertes_securilog') }}",{cache:"no-store",signal:controleur.signal});
+        const donnees=await reponse.json();
+        if(!reponse.ok || !Array.isArray(donnees.alertes) || !Number.isInteger(donnees.nombre_alertes)) throw new Error("Indisponible");
+        afficherEtat(donnees.nombre_alertes,false);
+        if(donnees.analyse_limitee || donnees.evenements_inexploitables) {
+            for(const icone of document.querySelectorAll("[data-sl-alerte-indicateur]")) {
+                icone.title+=" Évaluation limitée à certains événements ; consulte /api/alertes pour les détails.";
+            }
+        }
+    } catch (_) {afficherEtat(0,true);}
+    finally {clearTimeout(delai);enCours=false;}
+ }
+ actualiser();
+ setInterval(()=>{if(document.visibilityState==="visible")actualiser();},30000);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")actualiser();});
+})();
+</script></body></html>
