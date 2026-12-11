@@ -1,0 +1,4 @@
+|--- echecs_5min <= 3.50
+|   |--- class: 0
+|--- echecs_5min >  3.50
+|   |--- class: 1
