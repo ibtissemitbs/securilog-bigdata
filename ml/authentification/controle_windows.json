@@ -1,0 +1,37 @@
+{
+  "evaluation": "20261211T221153Z-57181820",
+  "entrainement": "20261211T220814Z-09b3fa8b",
+  "controle": {
+    "v1": {
+      "matrice": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "precision": 0.5,
+      "rappel": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "v2": {
+      "matrice": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "precision": 1.0,
+      "rappel": 1.0,
+      "f1": 1.0
+    }
+  },
+  "limites": "Trois sessions liées, contexte glissant commun. Frontières de sessions contrôlées approximativement une minute. Historique limité aux événements de validation retenus. Aucune mesure sur activité naturelle."
+}
