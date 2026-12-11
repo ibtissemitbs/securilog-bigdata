@@ -224,3 +224,8 @@ Un `LAG = 0` indique le rattrapage de la consommation ; il faut aussi contrôler
 - [Comparaison Isolation Forest et LOF](docs/comparaison-modeles-ml.md)
 - [Tests contrôlés ML](docs/test-controle-ml.md)
 
+
+
+## Machine Learning
+
+[Classification des authentifications, versions V1 et V2 et mesures](ml/authentification/)

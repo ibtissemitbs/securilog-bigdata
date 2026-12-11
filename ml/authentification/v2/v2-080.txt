@@ -1,0 +1,7 @@
+|--- echecs_5min <= 3.50
+|   |--- echecs_max_10s <= 2.50
+|   |   |--- class: 0
+|   |--- echecs_max_10s >  2.50
+|   |   |--- class: 1
+|--- echecs_5min >  3.50
+|   |--- class: 1
