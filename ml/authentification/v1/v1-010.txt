@@ -1,0 +1,10 @@
+|--- tentatives <= 4.50
+|   |--- tentatives <= 1.50
+|   |   |--- class: 1
+|   |--- tentatives >  1.50
+|   |   |--- echecs <= 2.00
+|   |   |   |--- class: 0
+|   |   |--- echecs >  2.00
+|   |   |   |--- class: 0
+|--- tentatives >  4.50
+|   |--- class: 1
