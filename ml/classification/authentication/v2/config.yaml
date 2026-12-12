@@ -1,0 +1,19 @@
+{
+  "version": "v2",
+  "canal": "authentication",
+  "algorithme": "DecisionTreeClassifier",
+  "variables": [
+    "tentatives",
+    "echecs",
+    "succes",
+    "taux_echec",
+    "echecs_max_10s",
+    "echecs_5min",
+    "succes_5min",
+    "minutes_actives_5min"
+  ],
+  "hyperparametres": {
+    "max_depth": 3,
+    "random_state": 42
+  }
+}

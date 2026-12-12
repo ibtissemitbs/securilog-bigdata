@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "canal": "application",
+  "algorithme": "IsolationForest",
+  "variables": [
+    "total",
+    "erreurs",
+    "avertissements"
+  ],
+  "hyperparametres": {
+    "n_estimators": 100,
+    "random_state": 42,
+    "contamination": "auto",
+    "max_samples": "auto",
+    "n_jobs": 1
+  }
+}

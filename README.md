@@ -228,4 +228,4 @@ Un `LAG = 0` indique le rattrapage de la consommation ; il faut aussi contrôler
 
 ## Machine Learning
 
-[Classification des authentifications, versions V1 et V2 et mesures](ml/authentification/)
+[Classification des authentifications, versions V1 et V2 et mesures](ml/)

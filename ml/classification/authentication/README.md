@@ -1,6 +1,8 @@
 # SecuriLog · Classification des authentifications
 
-[Modèles V1](v1/) · [Modèles V2](v2/) · [Scores](scores.csv) · [Rapport HTML à télécharger](rapport.html) · [Contrôle Windows](controle_windows.json)
+[Modèles V1](v1/) · [Modèles V2](v2/) · [Scores](comparison/scores.csv) · [Rapport HTML à télécharger](comparison/rapport.html) · [Contrôle Windows](comparison/controle_windows.json)
+
+Le rapport HTML a été adapté aux nouveaux liens. Son empreinte historique reste celle du rapport original.
 
 ## Protocole
 

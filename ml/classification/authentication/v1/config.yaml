@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "canal": "authentication",
+  "algorithme": "DecisionTreeClassifier",
+  "variables": [
+    "tentatives",
+    "echecs"
+  ],
+  "hyperparametres": {
+    "max_depth": 3,
+    "random_state": 42
+  }
+}

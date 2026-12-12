@@ -1,0 +1,19 @@
+{
+  "version": "v2",
+  "canal": "system",
+  "algorithme": "IsolationForest",
+  "variables": [
+    "total",
+    "erreurs",
+    "avertissements",
+    "taux_erreur",
+    "pic_erreurs_meme_source_code"
+  ],
+  "hyperparametres": {
+    "n_estimators": 100,
+    "random_state": 42,
+    "contamination": "auto",
+    "max_samples": "auto",
+    "n_jobs": 1
+  }
+}
