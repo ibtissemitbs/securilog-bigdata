@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: SecuriLog
+    type: file
+    options:
+      path: /var/lib/securilog

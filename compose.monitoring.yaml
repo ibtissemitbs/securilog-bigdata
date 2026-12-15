@@ -1,0 +1,37 @@
+name: securilog-monitoring
+services:
+  sl-probe:
+    image: python:3.12-slim
+    user: "10001:10001"
+    command: python -B /probe.py
+    read_only: true
+    volumes: ["./monitoring/probe.py:/probe.py:ro"]
+    networks: [default, securilog]
+    restart: unless-stopped
+  sl-prometheus:
+    image: prom/prometheus:v3.5.0
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=7d]
+    ports: ["127.0.0.1:19090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/rules.yml:/etc/prometheus/rules.yml:ro
+      - metrics:/prometheus
+    restart: unless-stopped
+  sl-grafana:
+    image: grafana/grafana:12.2.0
+    ports: ["127.0.0.1:13000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${SL_GRAFANA_PASSWORD:?Utiliser monitoring/start.sh}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/dashboards:/var/lib/securilog:ro
+      - grafana:/var/lib/grafana
+    restart: unless-stopped
+networks:
+  securilog:
+    external: true
+    name: securilog_monitoring-net
+volumes:
+  metrics: {}
+  grafana: {}
