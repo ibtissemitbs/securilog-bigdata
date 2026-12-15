@@ -1,0 +1,64 @@
+name: SecuriLog CI et livraison
+on:
+  push:
+    branches: [main, 'ci/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publier:
+        description: Publier dans GHCR depuis main après tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  controles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Configuration Docker Compose
+        run: bash scripts/securilog_kafka.sh config --quiet
+      - name: Syntaxe et dépendances
+        run: |
+          python -m compileall -q webapp ml tests
+          python -m pip install -r webapp/requirements.txt
+          python -m pip check
+      - name: API, périodes et archives ML
+        run: PYTHONPATH=webapp python -m unittest discover -s tests -p test_securilog_ci.py -v
+  image:
+    needs: controles
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Construction Docker
+        run: docker build -t securilog:$GITHUB_SHA -f webapp/Dockerfile.cloud webapp
+      - name: Démarrage et vérification HTTP
+        run: |
+          set -eu
+          id=$(docker run -d -e PORT=8091 -p 127.0.0.1:8091:8091 securilog:$GITHUB_SHA)
+          trap 'docker logs "$id"; docker rm -f "$id"' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:8091/health | python -c 'import json,sys; assert json.load(sys.stdin)["status"]=="ok"'
+          curl -fsS --max-time 15 http://127.0.0.1:8091/ml -o /dev/null
+      - name: Livraison manuelle de l’image testée
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publier
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securilog-web:$GITHUB_SHA"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag securilog:$GITHUB_SHA "$image"
+          docker push "$image"
+          echo "Image publiée • $image" >> "$GITHUB_STEP_SUMMARY"
