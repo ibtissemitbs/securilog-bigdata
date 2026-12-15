@@ -50,7 +50,7 @@ jobs:
           set -eu
           id=$(docker run -d -e PORT=8091 -p 127.0.0.1:8091:8091 securilog:$GITHUB_SHA)
           trap 'docker logs "$id"; docker rm -f "$id"' EXIT
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:8091/health | python -c 'import json,sys; assert json.load(sys.stdin)["status"]=="ok"'
+          curl -fsS --retry 10 --retry-all-errors --max-time 5 -o health.json --retry-delay 2 http://127.0.0.1:8091/health && python -c 'import json,sys; assert json.load(open("health.json"))["status"]=="ok"'
           curl -fsS --max-time 15 http://127.0.0.1:8091/ml -o /dev/null
       - name: Livraison manuelle de l’image testée
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publier
