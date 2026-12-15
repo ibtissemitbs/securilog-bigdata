@@ -1,0 +1,11 @@
+groups:
+  - name: securilog
+    rules:
+      - alert: SondeIndisponible
+        expr: up{job="securilog"} == 0
+        for: 1m
+      - alert: ServiceInaccessible
+        expr: securilog_available == 0
+        for: 1m
+        annotations:
+          summary: 'Vérifier {{ $labels.service }} depuis la sonde SecuriLog'
