@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!app.py
+!openapi.json
+!securilog_ml_espace.py
+!securilog_ml_logs.py
+!securilog_ml_periode.py
+!ml_espace.html
+!ml_comparaison.html
